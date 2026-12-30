@@ -53,6 +53,38 @@ public class CastDetectorTest
 	}
 
 	@Test
+	public void homeTeleportIsCastOnceWhenAnimationStarts()
+	{
+		detector.onSpellClicked("Lumbridge Home Teleport", 5);
+		assertNull(detector.onMagicXp(1112, 5, null));
+		assertEquals("Lumbridge Home Teleport", detector.onAnimationStarted(6));
+		assertNull(detector.onAnimationStarted(7));
+	}
+
+	@Test
+	public void homeTeleportClickExpires()
+	{
+		detector.onSpellClicked("Lumbridge Home Teleport", 5);
+		assertNull(detector.onAnimationStarted(6 + CastDetector.HOME_TELEPORT_TIMEOUT_TICKS));
+	}
+
+	@Test
+	public void animationsAreNotCastsOfOtherSpells()
+	{
+		detector.onSpellClicked("Vengeance", 5);
+		assertNull(detector.onAnimationStarted(6));
+		assertEquals("Vengeance", detector.onMagicXp(1112, 6, null));
+	}
+
+	@Test
+	public void clickingAnotherSpellReplacesHomeTeleport()
+	{
+		detector.onSpellClicked("Lumbridge Home Teleport", 5);
+		detector.onSpellClicked("Vengeance", 6);
+		assertNull(detector.onAnimationStarted(6));
+	}
+
+	@Test
 	public void resetForgetsXpAndClick()
 	{
 		detector.onSpellClicked("Vengeance", 5);

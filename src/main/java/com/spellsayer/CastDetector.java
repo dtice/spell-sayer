@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 /**
  * Works out when a spell has actually been cast. Clicking a spell isn't enough, since the
  * player may be out of runes or range, so a click only counts once Magic xp is gained.
+ * Home teleports give no xp, so those count once the player starts an animation instead.
  */
 class CastDetector
 {
@@ -13,7 +14,13 @@ class CastDetector
 	 */
 	static final int CLICK_TIMEOUT_TICKS = 10;
 
+	/**
+	 * How long after clicking a home teleport its animation can start.
+	 */
+	static final int HOME_TELEPORT_TIMEOUT_TICKS = 3;
+
 	private String clickedSpell;
+	private String clickedHomeTeleport;
 	private int clickTick;
 	private int lastXp = -1;
 	private int lastCastTick = -1;
@@ -21,14 +28,34 @@ class CastDetector
 	void reset()
 	{
 		clickedSpell = null;
+		clickedHomeTeleport = null;
 		lastXp = -1;
 		lastCastTick = -1;
 	}
 
 	void onSpellClicked(String spell, int tick)
 	{
-		clickedSpell = spell;
+		boolean homeTeleport = isHomeTeleport(spell);
+		clickedSpell = homeTeleport ? null : spell;
+		clickedHomeTeleport = homeTeleport ? spell : null;
 		clickTick = tick;
+	}
+
+	/**
+	 * @return the home teleport which was cast, or null if this wasn't a cast
+	 */
+	@Nullable
+	String onAnimationStarted(int tick)
+	{
+		String spell = clickedHomeTeleport;
+		// The teleport is a series of animations, so only count the first
+		clickedHomeTeleport = null;
+		return spell != null && tick - clickTick <= HOME_TELEPORT_TIMEOUT_TICKS ? spell : null;
+	}
+
+	private static boolean isHomeTeleport(String spell)
+	{
+		return spell.endsWith("Home Teleport");
 	}
 
 	/**

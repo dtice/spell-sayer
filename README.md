@@ -3,62 +3,16 @@
 A RuneLite plugin that plays your own audio files when you cast the spells you choose. It works with
 every spellbook, and you pick the spells and sounds in a sidebar panel.
 
-The plugin isn't on the Plugin Hub, so it won't appear in your normal RuneLite. You start a
-development copy of RuneLite from this folder instead, using the steps below.
+## Getting started
 
-## Setup
-
-### 1. Install Java
-
-Install [JDK 11 (Temurin)](https://adoptium.net/temurin/releases/?version=11) for your system.
-On an Apple Silicon Mac choose `aarch64`; on an Intel Mac or Windows PC choose `x64`.
-
-On Windows, turn on **Set JAVA_HOME variable** in the installer, then open a new PowerShell window.
-
-### 2. Get the project
-
-Clone this repo, or download the ZIP and extract it. Then open PowerShell (Windows) or Terminal (Mac)
-and `cd` into the project folder, which is the one containing `build.gradle`.
-
-### 3. Start RuneLite with the plugin
-
-Windows:
-
-```powershell
-.\gradlew.bat run
-```
-
-Mac:
-
-```bash
-export JAVA_HOME=$(/usr/libexec/java_home -v 11)
-sh ./gradlew run
-```
-
-The first run downloads Gradle and RuneLite, so it takes longer. Keep the window open while you play,
-and use the same command each time you want the plugin.
-
-### 4. Log in
-
-If you use a Jagex account:
-
-1. In the RuneLite window you just started, click the Jagex accounts button in the sidebar.
-2. Click **Add Jagex Account** and log in with your own account.
-3. Select your character, then click **Play Now** on the login screen.
-
-Next time, you only need to select your character and click **Play Now**.
-See [RuneLite's guide](https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts) for pictures.
-
-Never share login files from your `.runelite` folder. They can give someone access to your account.
-
-### 5. Choose your sounds
+1. In RuneLite, open the **Plugin Hub**, search for **Spell Sayer** and install it. If it isn't listed yet,
+   you can [run it from source](#running-from-source).
+2. Click the speaker icon (**Spell Sayer**) in the sidebar.
+3. Search for a spell, e.g. `greater ghost`.
+4. Open the menu under its name and pick **Choose a file...**
+5. Click **Play** to hear it, then cast the spell.
 
 No sounds are included, so you need at least one `.wav` file.
-
-1. Click the speaker icon (**Spell Sayer**) in RuneLite's sidebar.
-2. Search for a spell, e.g. `greater ghost`.
-3. Open the menu under its name and pick **Choose a file...**
-4. Click **Play** to hear it, then cast the spell in-game.
 
 ## Using the panel
 
@@ -67,6 +21,8 @@ No sounds are included, so you need at least one `.wav` file.
 - Pick **No sound** to turn a spell off.
 - To change the volume, click the wrench icon, search for **Spell Sayer**, and click its gear icon.
 
+## Sound files
+
 Files must be 16-bit PCM WAV. MP3 and OGG won't play, but you can convert them with
 [Audacity](https://www.audacityteam.org/) (export as WAV, Signed 16-bit PCM) or ffmpeg:
 
@@ -74,26 +30,56 @@ Files must be 16-bit PCM WAV. MP3 and OGG won't play, but you can convert them w
 ffmpeg -i input.mp3 -c:a pcm_s16le sound.wav
 ```
 
-Chosen files are copied to `.runelite/plugin-data/spell-sayer` in your home folder. To remove a sound
-from the menus, delete it from there.
+Chosen files are copied to `.runelite/plugin-data/spell-sayer` in your home folder, so they keep working if
+you move the original. To remove a sound from the menus, delete it from there.
 
-## How casts are detected
+## When sounds play
 
-A sound plays when you click a spell and then gain Magic xp, or gain Magic xp while autocasting. This means:
+A sound plays when a spell is actually cast, not just clicked:
 
-- Home teleports and the minigame teleport aren't listed, because they give no xp.
-- Spells that repeat from one click, such as String Jewellery, play once.
+- **Most spells:** when you gain Magic xp after clicking the spell, or while autocasting it.
+- **Home teleports:** when your character starts the teleport, even if it's interrupted later.
+- **Spells that repeat from one click**, such as String Jewellery, play once.
+- **The minigame teleport** isn't supported.
 
 ## Troubleshooting
 
-- **`JAVA_HOME is not set` or `java` not found:** install JDK 11, then open a new window and try again.
-- **`Unsupported class file major version`:** your Java is too new. Use JDK 11.
-- **`Permission denied` on Mac:** include `sh`, as in `sh ./gradlew run`.
-- **No sound:** check that the plugin is on, the volume is above 0, and **Play** works in the panel.
-  Then cast the spell and look for a line like `Cast Vengeance, sound: sound.wav` in the PowerShell or
-  Terminal window. If it's missing, the cast wasn't detected, so report which spell it was.
+If you don't hear anything, check that the plugin is on, the volume is above 0, and **Play** works in the panel.
+If **Play** works but casting a spell doesn't, please open an issue and say which spell it was.
 
-## Development
+## Running from source
+
+This starts a separate development copy of RuneLite with the plugin loaded.
+
+1. Install [JDK 11 (Temurin)](https://adoptium.net/temurin/releases/?version=11). On an Apple Silicon Mac
+   choose `aarch64`; on an Intel Mac or Windows PC choose `x64`. On Windows, turn on
+   **Set JAVA_HOME variable** in the installer, then open a new PowerShell window.
+2. Clone this repo, or download the ZIP and extract it.
+3. In the project folder, run:
+
+   Windows (PowerShell):
+
+   ```powershell
+   .\gradlew.bat run
+   ```
+
+   Mac (Terminal):
+
+   ```bash
+   export JAVA_HOME=$(/usr/libexec/java_home -v 11)
+   sh ./gradlew run
+   ```
+
+4. If you use a Jagex account, hover over the sidebar icons to find **Jagex Accounts**, click it, then click
+   **Add Jagex Account**. Log in, select your character, then click **Play Now** on the login screen. Don't use
+   the username and password boxes. See
+   [RuneLite's guide](https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts) for pictures.
+
+If you see `Unsupported class file major version`, your Java is too new, so use JDK 11.
+
+When a cast is detected, a line like `Cast Vengeance, sound: sound.wav` appears in the PowerShell or Terminal window.
+
+### Development
 
 `gradlew test` runs the tests. `SpellRepository` reads the spell list from the game cache, `CastDetector`
 decides when a spell was cast, and `SpellSayerPanel` is the sidebar.

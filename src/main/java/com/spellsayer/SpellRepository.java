@@ -86,12 +86,11 @@ class SpellRepository
 	}
 
 	/**
-	 * Excludes teleports which give no xp, and buttons which only change page.
+	 * Excludes the minigame teleport, which gives no xp, and buttons which only change page.
 	 */
 	static boolean isDetectable(String name)
 	{
 		return !name.isEmpty()
-			&& !name.endsWith("Home Teleport")
 			&& !name.equals("Minigame Teleport")
 			&& !name.equals("Jewellery Enchantments")
 			&& !name.equals("Back");

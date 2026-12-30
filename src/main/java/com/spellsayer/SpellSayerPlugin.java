@@ -9,7 +9,9 @@ import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.Player;
 import net.runelite.api.Skill;
+import net.runelite.api.events.AnimationChanged;
 import net.runelite.api.events.FakeXpDrop;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.MenuOptionClicked;
@@ -157,6 +159,16 @@ public class SpellSayerPlugin extends Plugin
 		if (spell != null)
 		{
 			castDetector.onSpellClicked(spell, client.getTickCount());
+		}
+	}
+
+	@Subscribe
+	public void onAnimationChanged(AnimationChanged event)
+	{
+		Player player = client.getLocalPlayer();
+		if (player != null && event.getActor() == player && player.getAnimation() != -1)
+		{
+			onCast(castDetector.onAnimationStarted(client.getTickCount()));
 		}
 	}
 
