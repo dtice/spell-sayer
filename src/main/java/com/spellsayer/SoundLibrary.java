@@ -1,6 +1,5 @@
 package com.spellsayer;
 
-import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
@@ -8,10 +7,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.UnsupportedAudioFileException;
 import net.runelite.client.util.Filepath;
 
 /**
@@ -63,16 +58,20 @@ class SoundLibrary
 	 *
 	 * @return the name of the sound in the library
 	 */
-	String add(Filepath source) throws IOException, UnsupportedAudioFileException
+	String add(Filepath source) throws IOException, UnsupportedSoundException
 	{
 		String fileName = source.getFileName();
 		if (!fileName.toLowerCase(Locale.ROOT).endsWith(EXTENSION))
 		{
-			throw new UnsupportedAudioFileException("Not a .wav file");
+			throw new UnsupportedSoundException("Not a .wav file");
 		}
-		checkPlayable(source);
 
 		byte[] content = read(source);
+		if (!WavFormat.isSupported(content))
+		{
+			throw new UnsupportedSoundException("Not a 16-bit PCM .wav file");
+		}
+
 		String base = fileName.substring(0, fileName.length() - EXTENSION.length());
 		String name = fileName;
 		for (int i = 2; ; i++)
@@ -88,20 +87,6 @@ class SoundLibrary
 				return name;
 			}
 			name = base + " (" + i + ")" + EXTENSION;
-		}
-	}
-
-	private static void checkPlayable(Filepath file) throws IOException, UnsupportedAudioFileException
-	{
-		try (AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(file.openInputStream())))
-		{
-			AudioFormat format = audio.getFormat();
-			boolean pcm = AudioFormat.Encoding.PCM_SIGNED.equals(format.getEncoding())
-				|| AudioFormat.Encoding.PCM_UNSIGNED.equals(format.getEncoding());
-			if (!pcm || format.getSampleSizeInBits() > 16)
-			{
-				throw new UnsupportedAudioFileException("Unsupported format: " + format);
-			}
 		}
 	}
 

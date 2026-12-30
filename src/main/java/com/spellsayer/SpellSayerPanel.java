@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
-import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -244,7 +243,7 @@ class SpellSayerPanel extends PluginPanel
 					setSound(spell, sound);
 				});
 			}
-			catch (UnsupportedAudioFileException e)
+			catch (UnsupportedSoundException e)
 			{
 				log.debug("Rejected sound", e);
 				showError("That file can't be played. Use a 16-bit PCM .wav file.");

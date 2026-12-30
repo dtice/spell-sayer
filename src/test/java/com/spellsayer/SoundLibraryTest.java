@@ -7,7 +7,6 @@ import javax.sound.sampled.AudioFileFormat;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.UnsupportedAudioFileException;
 import net.runelite.client.util.Filepath;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
@@ -61,9 +60,9 @@ public class SoundLibraryTest
 	{
 		Filepath notAudio = root.join("fake.wav");
 		notAudio.write("not audio");
-		assertThrows(UnsupportedAudioFileException.class, () -> library.add(notAudio));
+		assertThrows(UnsupportedSoundException.class, () -> library.add(notAudio));
 		Filepath highRes = wav("c", 100, 24);
-		assertThrows(UnsupportedAudioFileException.class, () -> library.add(highRes));
+		assertThrows(UnsupportedSoundException.class, () -> library.add(highRes));
 		assertEquals(List.of(), library.list());
 	}
 }
